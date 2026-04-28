@@ -58,10 +58,12 @@ export const CrisisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const getFormattedFloors = () => {
+    if (!selectedFloors || !Array.isArray(selectedFloors) || selectedFloors.length === 0) {
+      return "No Floors Selected";
+    }
     if (selectedFloors.includes("All Floors") || selectedFloors.length >= 11) {
       return "Entire Building";
     }
-    if (selectedFloors.length === 0) return "No Floors Selected";
     if (selectedFloors.length === 1) return selectedFloors[0];
     return selectedFloors.join(", ");
   };

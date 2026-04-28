@@ -51,7 +51,7 @@ const AlertPanel = () => {
       if (i > text.length) clearInterval(timer);
     }, 15);
     return () => clearInterval(timer);
-  }, [activeTab, emergencyType, isCrisisActive]);
+  }, [activeTab, emergencyType, isCrisisActive, getAlertText]);
 
   if (!isCrisisActive) return null;
 

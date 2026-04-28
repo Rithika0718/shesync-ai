@@ -7,15 +7,15 @@ import { useCrisis } from "@/context/CrisisContext";
 import { cn } from "@/lib/utils";
 
 interface Message {
-  role: "user" | "ai";
+  role: "user" | "assistant";
   content: string;
 }
 
 const ChatWidget = () => {
   const { isCrisisActive } = useCrisis();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    { role: "ai", content: "CrisisSync AI here. I am available 24/7 to assist you during this emergency. How can I help you stay safe?" }
+  const [chatMessages, setChatMessages] = useState<Message[]>([
+    { role: "assistant", content: "CrisisSync AI here. I am available 24/7 to assist you during this emergency. How can I help you stay safe?" }
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -25,37 +25,30 @@ const ChatWidget = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [chatMessages]);
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
 
     const userMessage = input.trim();
     setInput("");
-    setMessages(prev => [...prev, { role: "user", content: userMessage }]);
+    setChatMessages(prev => [...prev, { role: "user", content: userMessage }]);
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: userMessage,
-          history: messages.map(m => ({
-            role: m.role === "user" ? "user" : "model",
-            content: m.content
-          }))
-        }),
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userMessage }),
       });
-
-      const data = await response.json();
-      if (data.content) {
-        setMessages(prev => [...prev, { role: "ai", content: data.content }]);
-      } else {
-        setMessages(prev => [...prev, { role: "ai", content: data.error || "Connection to CrisisSync AI was interrupted. Please follow staff instructions." }]);
-      }
-    } catch {
-      setMessages(prev => [...prev, { role: "ai", content: "CrisisSync AI connection error. Please prioritize your immediate safety." }]);
+      if (!res.ok) throw new Error('API failed');
+      const data = await res.json();
+      const reply = data.content;
+      if (!reply) throw new Error('Empty reply');
+      setChatMessages(prev => [...prev, { role: 'assistant', content: reply }]);
+    } catch (error) {
+      console.error(error);
+      setChatMessages(prev => [...prev, { role: 'assistant', content: "AI support temporarily unavailable. Please follow hotel staff instructions." }]);
     } finally {
       setIsLoading(false);
     }
@@ -100,7 +93,7 @@ const ChatWidget = () => {
               ref={scrollRef}
               className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide"
             >
-              {messages.map((msg, idx) => (
+              {chatMessages.map((msg, idx) => (
                 <motion.div
                   key={idx}
                   initial={{ opacity: 0, x: msg.role === "user" ? 10 : -10 }}
