@@ -73,7 +73,7 @@ export default function Home() {
       <div className="fixed bottom-6 left-6 z-50 flex gap-4">
         {!isCrisisActive && (
           <button
-            onClick={() => activateCrisis("fire", ["All Floors"])}
+            onClick={() => activateCrisis("fire", ["Floor 4"])}
             className="glass px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-all"
           >
             Demo Mode
